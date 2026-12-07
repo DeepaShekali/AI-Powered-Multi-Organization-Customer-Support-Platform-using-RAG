@@ -1,16 +1,45 @@
 
+import os
+
+from dotenv import load_dotenv
 from langchain_ollama import ChatOllama
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 from backend.services.retriever import get_retriever
 
 
-# Connect to local Ollama model
-llm = ChatOllama(
-    model="llama3.2:3b",
-    temperature=0
-)
+# Load environment variables from .env
+load_dotenv()
+
+# Select the LLM provider
+provider = os.getenv("LLM_PROVIDER", "ollama").lower()
+
+if provider == "gemini":
+
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is missing from environment variables.")
+
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-3.5-flash-lite",
+        temperature=0,
+        api_key=api_key
+    )
+
+elif provider == "ollama":
+
+    llm = ChatOllama(
+        model="llama3.2:3b",
+        temperature=0
+    )
+
+else:
+    raise ValueError(
+        "Invalid LLM_PROVIDER. Choose 'ollama' or 'gemini'."
+    )
 
 
 # Prompt template
